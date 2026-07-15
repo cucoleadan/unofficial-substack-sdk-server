@@ -1,0 +1,21 @@
+[Unit]
+Description=Unofficial Substack SDK Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=substack
+Group=substack
+WorkingDirectory=/opt/unofficial-substack-sdk-server
+EnvironmentFile=/etc/unofficial-substack-sdk-server/server.env
+ExecStart=/usr/local/bin/bun run start
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

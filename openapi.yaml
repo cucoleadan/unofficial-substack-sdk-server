@@ -1,0 +1,201 @@
+openapi: 3.1.0
+info:
+  title: Unofficial Substack SDK Server
+  version: 0.1.0
+  description: |
+    Self-hosted API backed by unofficial-substack-sdk. Every /v1 route requires
+    a bearer token. The upstream Substack responses are intentionally passed through unchanged.
+servers:
+  - url: https://api.example.com
+security:
+  - bearerAuth: []
+paths:
+  /healthz:
+    get:
+      security: []
+      operationId: healthz
+      responses:
+        '200':
+          description: Process is healthy.
+  /v1/profile:
+    get:
+      operationId: getAuthenticatedProfile
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/profiles/{handle}:
+    get:
+      operationId: getPublicProfile
+      parameters: [ { $ref: '#/components/parameters/Handle' } ]
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/profiles/by-id/{id}:
+    get:
+      operationId: getProfileById
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/profiles/by-id/{id}/posts:
+    get:
+      operationId: getProfilePosts
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/profiles/by-id/{id}/notes:
+    get:
+      operationId: getProfileNotes
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Cursor'
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/posts/{id}:
+    get:
+      operationId: getPost
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/posts/{id}/comments:
+    get:
+      operationId: getPostComments
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/notes:
+    get:
+      operationId: getNotes
+      parameters: [ { $ref: '#/components/parameters/Cursor' } ]
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+    post:
+      operationId: publishNote
+      description: Requires ENABLE_WRITE_ENDPOINTS=true. This creates public content.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PublishNoteRequest' }
+      responses: { '201': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/notes/{id}:
+    get:
+      operationId: getNote
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/comments/{id}:
+    get:
+      operationId: getComment
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/activity:
+    get:
+      operationId: getActivity
+      parameters:
+        - name: filter
+          in: query
+          schema: { type: string, enum: [all, replies-and-mentions, restacks], default: all }
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/activity/unread:
+    get:
+      operationId: getUnreadActivity
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/email-stats:
+    get:
+      operationId: getEmailStats
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - name: orderBy
+          in: query
+          schema: { type: string, default: post_date }
+        - name: orderDirection
+          in: query
+          schema: { type: string, enum: [asc, desc], default: desc }
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/email-stats/all:
+    get:
+      operationId: getAllEmailStats
+      description: Fetches every available email-stat page; use carefully.
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - name: orderBy
+          in: query
+          schema: { type: string, default: post_date }
+        - name: orderDirection
+          in: query
+          schema: { type: string, enum: [asc, desc], default: desc }
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/subscribers:
+    get:
+      operationId: getSubscriberStats
+      description: Response can include subscriber personal data.
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/following:
+    get:
+      operationId: getFollowing
+      description: Requires ENABLE_WRITE_ENDPOINTS=true because the SDK updates a Substack setting internally.
+      responses: { '200': { $ref: '#/components/responses/UpstreamJson' } }
+  /v1/connectivity/test:
+    post:
+      operationId: testConnectivity
+      description: Requires ENABLE_WRITE_ENDPOINTS=true because the SDK writes a lightweight Substack setting.
+      responses:
+        '200':
+          description: Connectivity result.
+  /v1/attachments:
+    post:
+      operationId: createAttachment
+      description: Requires ENABLE_WRITE_ENDPOINTS=true.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateAttachmentRequest' }
+      responses: { '201': { $ref: '#/components/responses/UpstreamJson' } }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque API token
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, pattern: '^[1-9][0-9]*$' }
+    Handle:
+      name: handle
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string, minLength: 1 }
+    Offset:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 0 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100 }
+  responses:
+    UpstreamJson:
+      description: Unmodified JSON response from the upstream Substack endpoint.
+      content:
+        application/json:
+          schema: {}
+  schemas:
+    CreateAttachmentRequest:
+      type: object
+      required: [url, type]
+      properties:
+        url: { type: string, format: uri }
+        type: { type: string, const: link }
+    PublishNoteRequest:
+      type: object
+      required: [bodyJson, tabId, surface, replyMinimumRole]
+      properties:
+        bodyJson: {}
+        tabId: { type: string, minLength: 1 }
+        surface: { type: string, minLength: 1 }
+        replyMinimumRole: { type: string, const: everyone }
+        attachmentIds:
+          type: array
+          items: { type: string, minLength: 1 }

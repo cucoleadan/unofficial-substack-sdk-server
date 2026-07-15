@@ -1,0 +1,12 @@
+# Replace api.example.com with a real domain that resolves to this VPS.
+api.example.com {
+  encode zstd gzip
+
+  header {
+    -Server
+    Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    X-Frame-Options "DENY"
+  }
+
+  reverse_proxy 127.0.0.1:3030
+}

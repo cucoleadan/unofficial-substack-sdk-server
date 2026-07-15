@@ -1,0 +1,27 @@
+{
+  "name": "unofficial-substack-sdk-server",
+  "version": "0.1.0",
+  "description": "Self-hosted Bun and Hono API server for unofficial-substack-sdk",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "bun@1.2.19",
+  "engines": {
+    "bun": ">=1.2.19"
+  },
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "test:all": "bun run typecheck && bun test"
+  },
+  "dependencies": {
+    "hono": "^4.10.1",
+    "unofficial-substack-sdk": "^0.1.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.14",
+    "typescript": "^7.0.2"
+  }
+}
